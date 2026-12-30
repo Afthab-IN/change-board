@@ -24,8 +24,8 @@ export function App() {
           <h1>The change calendar could not load</h1>
           <p role="alert">{load.message}</p>
           <p>
-            This demo keeps its data in the browser's IndexedDB. Private browsing modes sometimes block it. Try a normal
-            window, then reload.
+            This demo keeps its data in the browser's IndexedDB. Private browsing modes sometimes block it.
+            Try a normal window, then reload.
           </p>
         </section>
       ) : (

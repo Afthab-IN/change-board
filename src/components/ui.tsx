@@ -8,7 +8,15 @@ import type { Change, ChangeType } from '../domain/types';
 import { STATUS_LABEL } from '../domain/workflow';
 
 /** Split-flap style digits: each character on its own tile, read out as plain text. */
-export function Flap({ text, size = 'md', label }: { text: string; size?: 'sm' | 'md' | 'lg'; label?: string }) {
+export function Flap({
+  text,
+  size = 'md',
+  label,
+}: {
+  text: string;
+  size?: 'sm' | 'md' | 'lg';
+  label?: string;
+}) {
   return (
     <span className={`flap flap-${size}`}>
       <span className="sr-only">{label ?? text}</span>
@@ -75,7 +83,10 @@ export function Person({ id }: { id: Change['requester'] | undefined }) {
 }
 
 /** One line for the status column of the board. */
-export function statusLine(c: Change, a: Assessment): { text: string; tone: 'blocked' | 'waiting' | 'ok' | 'live' | 'done' | 'muted' } {
+export function statusLine(
+  c: Change,
+  a: Assessment,
+): { text: string; tone: 'blocked' | 'waiting' | 'ok' | 'live' | 'done' | 'muted' } {
   if (c.status === 'awaiting_approval' || c.status === 'scheduled') {
     if (a.blockers.length > 0) return { text: `Blocked: ${a.blockers[0]?.title}`, tone: 'blocked' };
   }
@@ -85,11 +96,21 @@ export function statusLine(c: Change, a: Assessment): { text: string; tone: 'blo
       tone: 'waiting',
     };
   }
-  if (c.status === 'scheduled') return { text: a.warnings.length ? `Scheduled, ${a.warnings.length} warning${a.warnings.length > 1 ? 's' : ''}` : 'Scheduled', tone: 'ok' };
+  if (c.status === 'scheduled')
+    return {
+      text: a.warnings.length
+        ? `Scheduled, ${a.warnings.length} warning${a.warnings.length > 1 ? 's' : ''}`
+        : 'Scheduled',
+      tone: 'ok',
+    };
   if (c.status === 'in_progress') return { text: 'In progress', tone: 'live' };
   if (c.status === 'completed') {
     const o = c.implementation?.outcome;
-    if (o === 'failed') return { text: c.implementation?.rolledBack ? 'Failed, rolled back' : 'Failed, fixed forward', tone: 'blocked' };
+    if (o === 'failed')
+      return {
+        text: c.implementation?.rolledBack ? 'Failed, rolled back' : 'Failed, fixed forward',
+        tone: 'blocked',
+      };
     return { text: o === 'issues' ? 'Done with issues' : 'Done', tone: 'done' };
   }
   return { text: STATUS_LABEL[c.status], tone: 'muted' };

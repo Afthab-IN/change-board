@@ -181,9 +181,15 @@ describe('ordering', () => {
 
 describe('describing spans', () => {
   it('says all day for whole Eastern days, and gives times otherwise', () => {
-    expect(describeSpan({ start: et('2027-01-01 00:00'), end: et('2027-01-02 00:00') })).toBe('Fri 1 Jan, all day');
-    expect(describeSpan({ start: et('2026-12-30 00:00'), end: et('2027-01-05 00:00') })).toBe('Wed 30 Dec to Mon 4 Jan, all day');
-    expect(describeSpan({ start: et('2027-01-09 07:00'), end: et('2027-01-09 14:00') })).toBe('Sat 9 Jan, 07:00 to 14:00 EST');
+    expect(describeSpan({ start: et('2027-01-01 00:00'), end: et('2027-01-02 00:00') })).toBe(
+      'Fri 1 Jan, all day',
+    );
+    expect(describeSpan({ start: et('2026-12-30 00:00'), end: et('2027-01-05 00:00') })).toBe(
+      'Wed 30 Dec to Mon 4 Jan, all day',
+    );
+    expect(describeSpan({ start: et('2027-01-09 07:00'), end: et('2027-01-09 14:00') })).toBe(
+      'Sat 9 Jan, 07:00 to 14:00 EST',
+    );
     expect(describeSpan({ start: et('2027-03-13 22:00'), end: et('2027-03-14 04:00') })).toBe(
       'Sat 13 Mar, 22:00 to Sun 14 Mar, 04:00 EDT',
     );

@@ -1576,7 +1576,8 @@ function build(rng: Rng, s: Spec): Change {
   const answers: RiskAnswers = { ...DEFAULT_ANSWERS, ...(t?.answers ?? {}), ...(s.answers ?? {}) };
   let submitted = s.status === 'draft' ? undefined : submittedAt(rng, start, s.type, s.lead ?? 3);
   // Nothing in the record can happen after the demo clock: pull late submissions back before it.
-  if (submitted !== undefined && submitted > DEMO_NOW - 3 * HOUR) submitted = DEMO_NOW - rng.int(5, 30) * HOUR;
+  if (submitted !== undefined && submitted > DEMO_NOW - 3 * HOUR)
+    submitted = DEMO_NOW - rng.int(5, 30) * HOUR;
   const createdAt = (submitted ?? DEMO_NOW - 2 * 24 * HOUR) - rng.int(30, 600) * MINUTE;
   const c: Change = {
     id: `TMP-${++tempId}`,

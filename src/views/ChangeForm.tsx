@@ -13,7 +13,16 @@ import {
   type FieldErrors,
 } from '../domain/policy';
 import { DEFAULT_ANSWERS, QUESTIONS, type RiskAnswers } from '../domain/risk';
-import { addDays, dateKeyOf, formatDuration, fromLocalInput, MINUTE, parseDateKey, toLocalInput, zonedToUtc } from '../domain/time';
+import {
+  addDays,
+  dateKeyOf,
+  formatDuration,
+  fromLocalInput,
+  MINUTE,
+  parseDateKey,
+  toLocalInput,
+  zonedToUtc,
+} from '../domain/time';
 import type { Change, ChangeType } from '../domain/types';
 import { submit } from '../domain/workflow';
 import { ConflictList, Field, RiskMark, TypeMark } from '../components/ui';
@@ -72,7 +81,8 @@ export default function ChangeForm() {
   const toggle = <T,>(list: T[], v: T) => (list.includes(v) ? list.filter((x) => x !== v) : [...list, v]);
   const minutes = Math.round((draft.window.end - draft.window.start) / MINUTE);
 
-  const chooseType = (type: ChangeType) => setDraft((d) => ({ ...d, type, templateId: type === 'standard' ? d.templateId : undefined }));
+  const chooseType = (type: ChangeType) =>
+    setDraft((d) => ({ ...d, type, templateId: type === 'standard' ? d.templateId : undefined }));
   const chooseTemplate = (templateId: string) => {
     const t = templateById(templateId);
     if (!t) return set('templateId', undefined);
@@ -124,13 +134,14 @@ export default function ChangeForm() {
   return (
     <section className="page">
       <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to="/changes">Register</Link> <span aria-hidden="true">/</span> {existing ? <span className="mono">{existing.id}</span> : 'New'}
+        <Link to="/changes">Register</Link> <span aria-hidden="true">/</span>{' '}
+        {existing ? <span className="mono">{existing.id}</span> : 'New'}
       </nav>
       <header className="page-head">
         <h1>{existing ? `Edit ${existing.id}` : 'New change request'}</h1>
         <p className="lede">
-          The panel on the right updates as you type: risk score, conflicts, who must approve, and whether a standard
-          change still fits its template.
+          The panel on the right updates as you type: risk score, conflicts, who must approve, and whether a
+          standard change still fits its template.
         </p>
       </header>
 
@@ -140,7 +151,13 @@ export default function ChangeForm() {
             <legend>Change type</legend>
             {(Object.keys(TYPE_LABEL) as ChangeType[]).map((t) => (
               <label key={t} className={`type-opt${draft.type === t ? ' on' : ''}`}>
-                <input type="radio" name="type" value={t} checked={draft.type === t} onChange={() => chooseType(t)} />
+                <input
+                  type="radio"
+                  name="type"
+                  value={t}
+                  checked={draft.type === t}
+                  onChange={() => chooseType(t)}
+                />
                 <span className="type-opt-head">
                   <TypeMark type={t} /> {TYPE_LABEL[t]}
                 </span>
@@ -151,7 +168,11 @@ export default function ChangeForm() {
 
           {draft.type === 'standard' ? (
             <Field id="f-templateId" label="Standard change template" error={errors.templateId}>
-              <select id="f-templateId" value={draft.templateId ?? ''} onChange={(e) => chooseTemplate(e.target.value)}>
+              <select
+                id="f-templateId"
+                value={draft.templateId ?? ''}
+                onChange={(e) => chooseTemplate(e.target.value)}
+              >
                 <option value="">Pick from the catalogue</option>
                 {CATALOGUE.map((t) => (
                   <option key={t.id} value={t.id}>
@@ -163,10 +184,20 @@ export default function ChangeForm() {
           ) : null}
 
           <Field id="f-title" label="Title" error={errors.title}>
-            <input id="f-title" value={draft.title} onChange={(e) => set('title', e.target.value)} aria-invalid={!!errors.title} />
+            <input
+              id="f-title"
+              value={draft.title}
+              onChange={(e) => set('title', e.target.value)}
+              aria-invalid={!!errors.title}
+            />
           </Field>
           <Field id="f-description" label="What will change, and why" error={errors.description}>
-            <textarea id="f-description" rows={3} value={draft.description} onChange={(e) => set('description', e.target.value)} />
+            <textarea
+              id="f-description"
+              rows={3}
+              value={draft.description}
+              onChange={(e) => set('description', e.target.value)}
+            />
           </Field>
 
           <fieldset className="chips" aria-describedby={errors.systems ? 'f-systems-error' : undefined}>
@@ -193,7 +224,12 @@ export default function ChangeForm() {
             <legend>Sites affected</legend>
             <div className="chip-tools">
               {SITE_SETS.map((s) => (
-                <button key={s.label} type="button" className="btn small ghost" onClick={() => set('sites', s.sites)}>
+                <button
+                  key={s.label}
+                  type="button"
+                  className="btn small ghost"
+                  onClick={() => set('sites', s.sites)}
+                >
                   {s.label}
                 </button>
               ))}
@@ -220,7 +256,12 @@ export default function ChangeForm() {
           </fieldset>
 
           <div className="row2">
-            <Field id="f-window" label="Window starts (Eastern time)" error={errors.window} hint="All sites are on Eastern time.">
+            <Field
+              id="f-window"
+              label="Window starts (Eastern time)"
+              error={errors.window}
+              hint="All sites are on Eastern time."
+            >
               <input
                 id="f-window"
                 type="datetime-local"
@@ -235,9 +276,16 @@ export default function ChangeForm() {
               <select
                 id="f-duration"
                 value={DURATIONS.includes(minutes) ? minutes : ''}
-                onChange={(e) => set('window', { start: draft.window.start, end: draft.window.start + Number(e.target.value) * MINUTE })}
+                onChange={(e) =>
+                  set('window', {
+                    start: draft.window.start,
+                    end: draft.window.start + Number(e.target.value) * MINUTE,
+                  })
+                }
               >
-                {!DURATIONS.includes(minutes) ? <option value="">{formatDuration(minutes * MINUTE)}</option> : null}
+                {!DURATIONS.includes(minutes) ? (
+                  <option value="">{formatDuration(minutes * MINUTE)}</option>
+                ) : null}
                 {DURATIONS.map((m) => (
                   <option key={m} value={m}>
                     {formatDuration(m * MINUTE)}
@@ -249,7 +297,11 @@ export default function ChangeForm() {
 
           <div className="row2">
             <Field id="f-requester" label="Requested by">
-              <select id="f-requester" value={draft.requester} onChange={(e) => set('requester', e.target.value as PersonId)}>
+              <select
+                id="f-requester"
+                value={draft.requester}
+                onChange={(e) => set('requester', e.target.value as PersonId)}
+              >
                 {PEOPLE.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -258,7 +310,11 @@ export default function ChangeForm() {
               </select>
             </Field>
             <Field id="f-implementer" label="Implementer" error={errors.implementer}>
-              <select id="f-implementer" value={draft.implementer} onChange={(e) => set('implementer', e.target.value as PersonId)}>
+              <select
+                id="f-implementer"
+                value={draft.implementer}
+                onChange={(e) => set('implementer', e.target.value as PersonId)}
+              >
                 {PEOPLE.map((p) => (
                   <option key={p.id} value={p.id}>
                     {p.name}
@@ -309,17 +365,41 @@ export default function ChangeForm() {
             })}
           </fieldset>
 
-          <Field id="f-backoutPlan" label="Backout plan" error={errors.backoutPlan} hint="How you will undo it, and how long that takes.">
-            <textarea id="f-backoutPlan" rows={3} value={draft.backoutPlan} onChange={(e) => set('backoutPlan', e.target.value)} />
+          <Field
+            id="f-backoutPlan"
+            label="Backout plan"
+            error={errors.backoutPlan}
+            hint="How you will undo it, and how long that takes."
+          >
+            <textarea
+              id="f-backoutPlan"
+              rows={3}
+              value={draft.backoutPlan}
+              onChange={(e) => set('backoutPlan', e.target.value)}
+            />
           </Field>
-          <Field id="f-testEvidence" label="Test evidence" error={errors.testEvidence} hint="Where and how it was tested, or why it cannot be.">
-            <textarea id="f-testEvidence" rows={2} value={draft.testEvidence} onChange={(e) => set('testEvidence', e.target.value)} />
+          <Field
+            id="f-testEvidence"
+            label="Test evidence"
+            error={errors.testEvidence}
+            hint="Where and how it was tested, or why it cannot be."
+          >
+            <textarea
+              id="f-testEvidence"
+              rows={2}
+              value={draft.testEvidence}
+              onChange={(e) => set('testEvidence', e.target.value)}
+            />
           </Field>
 
           {draft.type === 'emergency' ? (
             <div className="row2">
               <Field id="f-incident" label="Incident" error={errors.incident} hint="For example INC-2291.">
-                <input id="f-incident" value={draft.incident ?? ''} onChange={(e) => set('incident', e.target.value)} />
+                <input
+                  id="f-incident"
+                  value={draft.incident ?? ''}
+                  onChange={(e) => set('incident', e.target.value)}
+                />
               </Field>
               <Field id="f-justification" label="Why it cannot wait for the CAB" error={errors.justification}>
                 <textarea
@@ -366,9 +446,15 @@ export default function ChangeForm() {
           </div>
           <div className="side-card" aria-live="polite">
             <h2>
-              Conflicts <span className="count">{a.blockers.length} blockers, {a.warnings.length} warnings</span>
+              Conflicts{' '}
+              <span className="count">
+                {a.blockers.length} blockers, {a.warnings.length} warnings
+              </span>
             </h2>
-            <ConflictList conflicts={draft.systems.length ? a.conflicts : []} empty={draft.systems.length ? 'The window is clear.' : 'Pick systems to check the window.'} />
+            <ConflictList
+              conflicts={draft.systems.length ? a.conflicts : []}
+              empty={draft.systems.length ? 'The window is clear.' : 'Pick systems to check the window.'}
+            />
           </div>
           {draft.type === 'standard' ? (
             <div className="side-card">

@@ -9,17 +9,34 @@ const done = (over: Partial<Change>): Change => {
   return mk({
     status: 'completed',
     window: { start: end - 3600_000, end },
-    implementation: { start: end - 3600_000, end, outcome: 'successful', rolledBack: false, notes: '', by: 'tlindqvist' },
+    implementation: {
+      start: end - 3600_000,
+      end,
+      outcome: 'successful',
+      rolledBack: false,
+      notes: '',
+      by: 'tlindqvist',
+    },
     ...over,
   });
 };
-const ok = (key: string, role: Approval['role'], by: Approval['by'], at: number): Approval => ({ key, role, by, at, decision: 'approved' });
+const ok = (key: string, role: Approval['role'], by: Approval['by'], at: number): Approval => ({
+  key,
+  role,
+  by,
+  at,
+  decision: 'approved',
+});
 
 describe('audit evidence', () => {
   it('counts a normal change as approved in time only if every signature predates the work', () => {
     const before = et('2026-10-01 10:00');
     const after = et('2026-10-06 10:00');
-    const base = { systems: ['payroll' as const], requester: 'dferreira' as const, implementer: 'tlindqvist' as const };
+    const base = {
+      systems: ['payroll' as const],
+      requester: 'dferreira' as const,
+      implementer: 'tlindqvist' as const,
+    };
     const good = done({
       ...base,
       approvals: [

@@ -14,9 +14,12 @@ async function settle(page: Page) {
 }
 
 async function scrollTo(page: Page, selector: string, offset = 16) {
-  await page.locator(selector).first().evaluate((el, o) => {
-    window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - o);
-  }, offset);
+  await page
+    .locator(selector)
+    .first()
+    .evaluate((el, o) => {
+      window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - o);
+    }, offset);
   await page.waitForTimeout(150);
 }
 

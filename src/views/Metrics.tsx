@@ -31,7 +31,12 @@ function OutcomeChart({ months }: { months: MonthRow[] }) {
     <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-labelledby="oc-t oc-d">
       <title id="oc-t">Changes implemented each month, by outcome</title>
       <desc id="oc-d">
-        {months.map((m) => `${monthLabel(m.month)}: ${m.successful} successful, ${m.issues} with issues, ${m.failed} failed`).join('. ')}
+        {months
+          .map(
+            (m) =>
+              `${monthLabel(m.month)}: ${m.successful} successful, ${m.issues} with issues, ${m.failed} failed`,
+          )
+          .join('. ')}
       </desc>
       {ticks.map((t) => (
         <g key={t}>
@@ -71,17 +76,26 @@ function RateChart({ months }: { months: MonthRow[] }) {
   const W = 720;
   const H = 220;
   const pad = { l: 40, r: 12, t: 14, b: 30 };
-  const top = Math.max(0.2, Math.ceil(Math.max(...months.map((m) => Math.max(m.failedRate, m.emergencyRate))) * 10) / 10);
+  const top = Math.max(
+    0.2,
+    Math.ceil(Math.max(...months.map((m) => Math.max(m.failedRate, m.emergencyRate))) * 10) / 10,
+  );
   const step = (W - pad.l - pad.r) / months.length;
   const x = (i: number) => pad.l + step * i + step / 2;
   const y = (v: number) => pad.t + (1 - v / top) * (H - pad.t - pad.b);
-  const line = (k: 'failedRate' | 'emergencyRate') => months.map((m, i) => `${i ? 'L' : 'M'}${x(i)},${y(m[k])}`).join(' ');
+  const line = (k: 'failedRate' | 'emergencyRate') =>
+    months.map((m, i) => `${i ? 'L' : 'M'}${x(i)},${y(m[k])}`).join(' ');
   const ticks = Array.from({ length: Math.round(top / 0.05) + 1 }, (_, i) => i * 0.05);
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="chart" role="img" aria-labelledby="rc-t rc-d">
       <title id="rc-t">Failed change rate and emergency change rate by month</title>
       <desc id="rc-d">
-        {months.map((m) => `${monthLabel(m.month)}: failed ${percent(m.failedRate)}, emergency ${percent(m.emergencyRate)}`).join('. ')}
+        {months
+          .map(
+            (m) =>
+              `${monthLabel(m.month)}: failed ${percent(m.failedRate)}, emergency ${percent(m.emergencyRate)}`,
+          )
+          .join('. ')}
       </desc>
       {ticks.map((t) => (
         <g key={t}>
@@ -109,7 +123,8 @@ function RateChart({ months }: { months: MonthRow[] }) {
 export default function Metrics() {
   const { changes, now } = useStore();
   const [params, setParams] = useSearchParams();
-  const period = PERIODS.find((p) => p.id === params.get('period')) ?? (PERIODS[0] as (typeof PERIODS)[number]);
+  const period =
+    PERIODS.find((p) => p.id === params.get('period')) ?? (PERIODS[0] as (typeof PERIODS)[number]);
   const m = computeMetrics(changes, { from: period.from, to: period.to, now });
   const ev = computeEvidence(changes, period.from, period.to, now);
 
@@ -117,7 +132,19 @@ export default function Metrics() {
     download(
       `cedarline-change-metrics-${period.id}-${stamp(now)}.csv`,
       toCsv(
-        ['month', 'implemented', 'successful', 'issues', 'failed', 'rolled_back', 'emergency', 'success_rate', 'failed_rate', 'emergency_rate', 'mean_lead_days'],
+        [
+          'month',
+          'implemented',
+          'successful',
+          'issues',
+          'failed',
+          'rolled_back',
+          'emergency',
+          'success_rate',
+          'failed_rate',
+          'emergency_rate',
+          'mean_lead_days',
+        ],
         m.months.map((r) => [
           r.month,
           r.implemented,
@@ -145,15 +172,18 @@ export default function Metrics() {
       <header className="page-head">
         <h1>Change metrics</h1>
         <p className="lede">
-          How changes turned out, {period.label}. Only implemented changes count towards rates; months follow the Eastern
-          calendar date the work finished.
+          How changes turned out, {period.label}. Only implemented changes count towards rates; months follow
+          the Eastern calendar date the work finished.
         </p>
       </header>
 
       <div className="toolbar">
         <label className="inline">
           <span>Period</span>
-          <select value={period.id} onChange={(e) => setParams(e.target.value === 'all' ? {} : { period: e.target.value })}>
+          <select
+            value={period.id}
+            onChange={(e) => setParams(e.target.value === 'all' ? {} : { period: e.target.value })}
+          >
             {PERIODS.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.label}
@@ -203,7 +233,8 @@ export default function Metrics() {
           <dt>Reviews on time</dt>
           <dd>{m.reviews.required ? percent(m.reviews.onTime / m.reviews.required, 0) : 'n/a'}</dd>
           <p>
-            {m.reviews.onTime} on time, {m.reviews.late} late, {m.reviews.open + m.reviews.overdue} open, of {m.reviews.required}.
+            {m.reviews.onTime} on time, {m.reviews.late} late, {m.reviews.open + m.reviews.overdue} open, of{' '}
+            {m.reviews.required}.
           </p>
         </div>
       </dl>
@@ -288,7 +319,13 @@ export default function Metrics() {
                 <span className="sb-name">{systemById(s.system).name}</span>
                 <svg viewBox="0 0 100 10" preserveAspectRatio="none" className="sb-bar" aria-hidden="true">
                   <rect x={0} y={0} width={(s.implemented / max) * 100} height={10} className="ch-ok" />
-                  <rect x={((s.implemented - s.failed) / max) * 100} y={0} width={(s.failed / max) * 100} height={10} className="ch-failed" />
+                  <rect
+                    x={((s.implemented - s.failed) / max) * 100}
+                    y={0}
+                    width={(s.failed / max) * 100}
+                    height={10}
+                    className="ch-failed"
+                  />
                 </svg>
                 <span className="sb-n">
                   {s.implemented}
@@ -299,16 +336,17 @@ export default function Metrics() {
           })}
         </ul>
         <p className="muted small">
-          A change that touches two systems counts once for each. By type: {m.byType.standard} standard, {m.byType.normal} normal,{' '}
-          {m.byType.emergency} emergency. Also {m.rejected} rejected and {m.cancelled} cancelled before implementation.
+          A change that touches two systems counts once for each. By type: {m.byType.standard} standard,{' '}
+          {m.byType.normal} normal, {m.byType.emergency} emergency. Also {m.rejected} rejected and{' '}
+          {m.cancelled} cancelled before implementation.
         </p>
       </section>
 
       <section className="block" aria-labelledby="ctl-h" id="controls">
         <h2 id="ctl-h">Control mapping and evidence</h2>
         <p className="muted">
-          What an auditor tests for change management, and the evidence this register produces for {period.label}. A
-          practical reading of the controls, not legal advice.
+          What an auditor tests for change management, and the evidence this register produces for{' '}
+          {period.label}. A practical reading of the controls, not legal advice.
         </p>
         <div className="table-wrap">
           <table className="timetable">

@@ -119,7 +119,11 @@ describe('approval state', () => {
 
   it('adds a second IT reviewer to an emergency where one person holds every role', () => {
     const c = mk({ type: 'emergency', systems: ['dns'], implementer: 'icastellanos' });
-    expect(keys(c)).toEqual(['change_manager=rokoye', 'system_owner:rokoye=rokoye', 'technical_reviewer=tlindqvist']);
+    expect(keys(c)).toEqual([
+      'change_manager=rokoye',
+      'system_owner:rokoye=rokoye',
+      'technical_reviewer=tlindqvist',
+    ]);
     expect(requiredApprovals(c, 'low').at(-1)?.reason).toBe(
       'Renata Okoye holds every other role, so a second person in IT reviews.',
     );

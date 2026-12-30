@@ -44,12 +44,18 @@ export function Register() {
   const needle = q.trim().toLowerCase();
   const rows = changes
     .filter((c) => {
-      if (needle && !`${c.id} ${c.title} ${c.description} ${c.incident ?? ''} ${nameOf(c.requester)} ${nameOf(c.implementer)}`.toLowerCase().includes(needle))
+      if (
+        needle &&
+        !`${c.id} ${c.title} ${c.description} ${c.incident ?? ''} ${nameOf(c.requester)} ${nameOf(c.implementer)}`
+          .toLowerCase()
+          .includes(needle)
+      )
         return false;
       if (type && c.type !== type) return false;
       if (system && !c.systems.includes(system as SystemId)) return false;
       if (status === 'blocked') {
-        if (!['awaiting_approval', 'scheduled'].includes(c.status) || assessmentOf(c).blockers.length === 0) return false;
+        if (!['awaiting_approval', 'scheduled'].includes(c.status) || assessmentOf(c).blockers.length === 0)
+          return false;
       } else if (status === 'upcoming') {
         if (!['draft', 'awaiting_approval', 'scheduled', 'in_progress'].includes(c.status)) return false;
       } else if (status === 'failed') {
@@ -125,15 +131,20 @@ export function Register() {
       <header className="page-head">
         <h1>Change register</h1>
         <p className="lede">
-          Every change since April 2026 and everything planned. Filter, open a change, or export what you see for an
-          auditor.
+          Every change since April 2026 and everything planned. Filter, open a change, or export what you see
+          for an auditor.
         </p>
       </header>
 
       <div className="filters" role="search">
         <label>
           <span>Find</span>
-          <input type="search" value={q} onChange={(e) => set('q', e.target.value)} placeholder="ID, title, person or incident" />
+          <input
+            type="search"
+            value={q}
+            onChange={(e) => set('q', e.target.value)}
+            placeholder="ID, title, person or incident"
+          />
         </label>
         <label>
           <span>Status</span>
@@ -183,7 +194,11 @@ export function Register() {
         </p>
         <div className="toolbar-actions">
           {params.toString() ? (
-            <button type="button" className="btn ghost small" onClick={() => setParams({}, { replace: true })}>
+            <button
+              type="button"
+              className="btn ghost small"
+              onClick={() => setParams({}, { replace: true })}
+            >
               Clear filters
             </button>
           ) : null}

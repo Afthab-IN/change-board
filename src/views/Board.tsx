@@ -15,27 +15,28 @@ function StartHere({ onHide }: { onHide: () => void }) {
       <div>
         <h2 id="start-here-title">Start here</h2>
         <p>
-          Every change to Cedarline Health's systems (firewalls, the EHR, Wi-Fi, payroll) goes through this board before
-          anyone touches production. It scores the risk with visible weights, checks the window against other work,
-          blackout periods and clinic hours, collects the right approvals, and measures how changes turn out.
+          Every change to Cedarline Health's systems (firewalls, the EHR, Wi-Fi, payroll) goes through this
+          board before anyone touches production. It scores the risk with visible weights, checks the window
+          against other work, blackout periods and clinic hours, collects the right approvals, and measures
+          how changes turn out.
         </p>
       </div>
       <ol className="try-list">
         <li>
-          Open the <Link to="/changes?status=blocked">blocked changes</Link>. Each one says exactly what it clashes with
-          and why.
+          Open the <Link to="/changes?status=blocked">blocked changes</Link>. Each one says exactly what it
+          clashes with and why.
         </li>
         <li>
-          Switch <strong>Acting as</strong> to Leilani Brooks and approve the EHR update. The implementer cannot approve
-          their own work.
+          Switch <strong>Acting as</strong> to Leilani Brooks and approve the EHR update. The implementer
+          cannot approve their own work.
         </li>
         <li>
-          <Link to="/changes/new">Raise a change</Link> and watch the risk score, conflicts and approvers update as you
-          type.
+          <Link to="/changes/new">Raise a change</Link> and watch the risk score, conflicts and approvers
+          update as you type.
         </li>
         <li>
-          See the <Link to="/metrics">metrics</Link>: failed and emergency change rates, lead time, and the SOC 2, ISO
-          27001 and HIPAA controls they evidence.
+          See the <Link to="/metrics">metrics</Link>: failed and emergency change rates, lead time, and the
+          SOC 2, ISO 27001 and HIPAA controls they evidence.
         </li>
       </ol>
       <button type="button" className="btn ghost" onClick={onHide}>
@@ -47,7 +48,9 @@ function StartHere({ onHide }: { onHide: () => void }) {
 
 export function Board() {
   const { changes, now, assessmentOf, settings, setSetting, blackouts } = useStore();
-  const upcoming = changes.filter((c) => LIVE.includes(c.status)).sort((a, b) => a.window.start - b.window.start);
+  const upcoming = changes
+    .filter((c) => LIVE.includes(c.status))
+    .sort((a, b) => a.window.start - b.window.start);
   const drafts = changes.filter((c) => c.status === 'draft');
   const blocked = upcoming.filter((c) => assessmentOf(c).blockers.length > 0);
   const waiting = upcoming.filter((c) => c.status === 'awaiting_approval');
@@ -177,7 +180,9 @@ export function Board() {
                   <Link to={`/changes/${c.id}#review`}>
                     <span className="mono">{c.id}</span> {c.title}
                   </Link>
-                  <span className={`status ${st === 'open' ? 'status-waiting' : 'status-blocked'}`}>{REVIEW_LABEL[st]}</span>
+                  <span className={`status ${st === 'open' ? 'status-waiting' : 'status-blocked'}`}>
+                    {REVIEW_LABEL[st]}
+                  </span>
                 </li>
               ))}
             </ul>

@@ -1,6 +1,12 @@
 import { Link } from 'react-router-dom';
 
-export function NotFound({ title = 'This platform does not exist', body }: { title?: string; body?: string }) {
+export function NotFound({
+  title = 'This platform does not exist',
+  body,
+}: {
+  title?: string;
+  body?: string;
+}) {
   return (
     <section className="page narrow">
       <h1>{title}</h1>

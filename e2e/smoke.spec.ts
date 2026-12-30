@@ -63,7 +63,9 @@ test('the register filters to blocked changes, explains the clash and exports CS
 
   await page.getByRole('link', { name: 'Wi-Fi: captive portal for the Knoxville guest network' }).click();
   await expect(lead(page)).toHaveText('Wi-Fi: captive portal for the Knoxville guest network');
-  await expect(page.getByText('The window falls inside a blackout: Martin Luther King Jr. Day', { exact: false })).toBeVisible();
+  await expect(
+    page.getByText('The window falls inside a blackout: Martin Luther King Jr. Day', { exact: false }),
+  ).toBeVisible();
 
   await page.goto('/changes');
   await page.getByLabel('Find').fill('INC-2291');
@@ -76,7 +78,9 @@ test('the register filters to blocked changes, explains the clash and exports CS
   await expect(page.getByText('Showing 9 of 139 changes')).toBeVisible();
 });
 
-test('approvals follow the roles, nobody approves their own work, and a full set schedules it', async ({ page }) => {
+test('approvals follow the roles, nobody approves their own work, and a full set schedules it', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.getByRole('link', { name: /ChartWell EHR quarterly update 25\.1/ }).click();
   await expect(lead(page)).toHaveText('ChartWell EHR quarterly update 25.1');
@@ -85,7 +89,9 @@ test('approvals follow the roles, nobody approves their own work, and a full set
   await expect(approvals.getByText('Only Leilani Brooks can sign as clinical operations.')).toBeVisible();
 
   await actAs(page, 'tlindqvist');
-  await expect(approvals.getByText('Nobody can approve a change they are implementing.').first()).toBeVisible();
+  await expect(
+    approvals.getByText('Nobody can approve a change they are implementing.').first(),
+  ).toBeVisible();
   await expect(approvals.getByRole('button', { name: /^Approve/ })).toHaveCount(0);
 
   await actAs(page, 'lbrooks');
@@ -110,7 +116,9 @@ test('approvals follow the roles, nobody approves their own work, and a full set
   await expect(approvals.getByRole('heading')).toContainText('3 of 6');
 });
 
-test('a new change is scored and conflict-checked as you type, then moved out of a blackout', async ({ page }) => {
+test('a new change is scored and conflict-checked as you type, then moved out of a blackout', async ({
+  page,
+}) => {
   await page.goto('/changes/new');
   await expect(lead(page)).toHaveText('New change request');
   const side = page.getByRole('complementary', { name: 'Live assessment' });
@@ -121,7 +129,9 @@ test('a new change is scored and conflict-checked as you type, then moved out of
   await expect(page.getByText('Give the change a title of at least 8 characters.')).toBeVisible();
 
   await page.getByLabel('Title').fill('Firewall: tighten the guest VLAN rules');
-  await page.getByLabel('What will change, and why').fill('Block guest Wi-Fi from reaching the printer VLAN at every clinic.');
+  await page
+    .getByLabel('What will change, and why')
+    .fill('Block guest Wi-Fi from reaching the printer VLAN at every clinic.');
   await page.getByLabel('Firewalls and SD-WAN').check();
   await page.getByRole('button', { name: 'All clinics' }).click();
   await page.getByLabel('Window starts (Eastern time)').fill('2026-12-31T21:00');
@@ -131,13 +141,17 @@ test('a new change is scored and conflict-checked as you type, then moved out of
   // Nine clinics (6) + many steps (4) + staff notice it outside opening hours (1).
   await expect(side.locator('.big-score')).toContainText('11');
   await expect(side).toContainText('Medium');
-  await page.getByLabel('Backout plan').fill('Restore the saved rule set from the firewall manager, about five minutes.');
+  await page
+    .getByLabel('Backout plan')
+    .fill('Restore the saved rule set from the firewall manager, about five minutes.');
   await page.getByLabel('Test evidence').fill('Applied to the lab firewall and tested from a guest laptop.');
   await page.getByRole('button', { name: 'Submit' }).click();
 
   await expect(lead(page)).toHaveText('Firewall: tighten the guest VLAN rules');
   await expect(page.locator('.dh-status')).toContainText('Blocked:');
-  await expect(page.getByRole('region', { name: /Conflicts/ })).toContainText('The window falls inside a blackout: Month-end billing close');
+  await expect(page.getByRole('region', { name: /Conflicts/ })).toContainText(
+    'The window falls inside a blackout: Month-end billing close',
+  );
 
   await page.getByLabel('New start (Eastern)').fill('2027-01-07T21:00');
   await page.getByLabel('New end (Eastern)').fill('2027-01-07T22:00');
@@ -153,15 +167,21 @@ test('recording a failed change asks for notes, then a post-implementation revie
   await page.getByRole('radio', { name: /^Failed/ }).check();
   await page.getByRole('button', { name: 'Record the outcome' }).click();
   await expect(page.getByRole('alert')).toBeVisible();
-  await page.getByLabel('Implementation notes').fill('The appliance refused the seven-year policy; the old policy was put back.');
+  await page
+    .getByLabel('Implementation notes')
+    .fill('The appliance refused the seven-year policy; the old policy was put back.');
   await page.getByLabel('The backout plan was used (rolled back)').check();
   await page.getByRole('button', { name: 'Record the outcome' }).click();
   await expect(page.locator('.dh-status')).toHaveText('Failed, rolled back');
 
   const review = page.locator('#review');
   await expect(review).toContainText('Open');
-  await review.getByLabel('What happened and why').fill('The appliance caps retention at five years on the current licence tier.');
-  await review.getByLabel('Follow-up actions').fill('Ask the vendor about the licence; raise a new change once confirmed.');
+  await review
+    .getByLabel('What happened and why')
+    .fill('The appliance caps retention at five years on the current licence tier.');
+  await review
+    .getByLabel('Follow-up actions')
+    .fill('Ask the vendor about the licence; raise a new change once confirmed.');
   await review.getByRole('button', { name: 'Record the review' }).click();
   await expect(review).toContainText('caps retention at five years');
 });
@@ -175,8 +195,13 @@ test('calendar shows blackouts and moves between months', async ({ page }) => {
   await page.getByRole('button', { name: 'Next month' }).click();
   await expect(page.getByRole('heading', { name: 'January 2027' })).toBeVisible();
   await expect(page).toHaveURL(/month=2027-01/);
-  await expect(page.getByRole('gridcell', { name: 'Mon 18 Jan 2027' })).toContainText('Martin Luther King Jr. Day');
-  await page.getByRole('gridcell', { name: 'Sat 9 Jan 2027' }).getByRole('link', { name: /Wi-Fi controller/ }).click();
+  await expect(page.getByRole('gridcell', { name: 'Mon 18 Jan 2027' })).toContainText(
+    'Martin Luther King Jr. Day',
+  );
+  await page
+    .getByRole('gridcell', { name: 'Sat 9 Jan 2027' })
+    .getByRole('link', { name: /Wi-Fi controller/ })
+    .click();
   await expect(lead(page)).toHaveText(/Wi-Fi controller upgrade/);
 });
 
@@ -202,7 +227,14 @@ test('metrics show the rates, the control mapping, and export evidence', async (
 test('policy page writes out the rules', async ({ page }) => {
   await page.goto('/policy');
   await expect(lead(page)).toHaveText('Change policy');
-  for (const name of ['Change types', 'Risk scoring', 'Approvals and separation of duties', 'Standard change catalogue', 'Blackouts', 'Dependencies'])
+  for (const name of [
+    'Change types',
+    'Risk scoring',
+    'Approvals and separation of duties',
+    'Standard change catalogue',
+    'Blackouts',
+    'Dependencies',
+  ])
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
   await expect(page.getByRole('img', { name: 'System dependency map' })).toBeVisible();
 });
@@ -239,7 +271,16 @@ test('keyboard users can skip to the content and see where focus is', async ({ p
 
 test.describe('phone width', () => {
   test.use({ viewport: { width: 375, height: 812 } });
-  for (const path of ['/', '/changes', '/changes/CHG-1131', '/changes/new', '/calendar', '/metrics', '/policy', '/nope']) {
+  for (const path of [
+    '/',
+    '/changes',
+    '/changes/CHG-1131',
+    '/changes/new',
+    '/calendar',
+    '/metrics',
+    '/policy',
+    '/nope',
+  ]) {
     test(`no sideways page scroll on ${path}`, async ({ page }) => {
       await page.goto(path);
       await lead(page).waitFor();

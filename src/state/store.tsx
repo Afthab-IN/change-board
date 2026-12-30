@@ -1,4 +1,13 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import type { PersonId } from '../domain/org';
 import { assess, type Assessment } from '../domain/policy';
 import { DEMO_NOW, seedBlackouts, seedChanges } from '../domain/seed';
@@ -177,7 +186,20 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       nextId,
       resetDemo,
     }),
-    [load, changes, byId, blackouts, settings, setSetting, assessmentOf, context, run, saveDraft, nextId, resetDemo],
+    [
+      load,
+      changes,
+      byId,
+      blackouts,
+      settings,
+      setSetting,
+      assessmentOf,
+      context,
+      run,
+      saveDraft,
+      nextId,
+      resetDemo,
+    ],
   );
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }

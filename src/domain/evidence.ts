@@ -67,7 +67,10 @@ export function computeEvidence(all: readonly Change[], from: string, to: string
     if (c.backoutPlan.trim().length >= 20) e.withBackout++;
     if (c.answers.security === 'yes' || c.answers.phi === 'yes') {
       e.securityChanges++;
-      if (c.type === 'standard' || c.approvals.some((a) => a.role === 'security_privacy' && a.decision === 'approved'))
+      if (
+        c.type === 'standard' ||
+        c.approvals.some((a) => a.role === 'security_privacy' && a.decision === 'approved')
+      )
         e.securityReviewed++;
     }
     if (c.approvals.some((a) => a.by === c.implementer)) e.selfApproved++;

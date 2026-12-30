@@ -1,6 +1,13 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { assess, cannotApprove, ROLE_LABEL, MIN_DISTINCT_APPROVERS, templateById, type Assessment } from '../domain/policy';
+import {
+  assess,
+  cannotApprove,
+  ROLE_LABEL,
+  MIN_DISTINCT_APPROVERS,
+  templateById,
+  type Assessment,
+} from '../domain/policy';
 import { downstreamOf, nameOf, personById, systemById, siteById, upstreamOf } from '../domain/org';
 import { reviewDueDate, reviewRequirement, reviewStatus, REVIEW_LABEL } from '../domain/review';
 import {
@@ -15,7 +22,17 @@ import {
   formatDay,
 } from '../domain/time';
 import type { Change, Outcome } from '../domain/types';
-import { approve, cancel, complete, recordReview, reject, reschedule, start, submit, STATUS_LABEL } from '../domain/workflow';
+import {
+  approve,
+  cancel,
+  complete,
+  recordReview,
+  reject,
+  reschedule,
+  start,
+  submit,
+  STATUS_LABEL,
+} from '../domain/workflow';
 import { ConflictList, Field, Flap, RiskMark, StatusTag, SystemNames, TypeLabel } from '../components/ui';
 import { download } from '../lib/download';
 import { sitesLabel } from '../lib/labels';
@@ -39,8 +56,8 @@ function Approvals({ c, a }: { c: Change; a: Assessment }) {
     const t = templateById(c.templateId);
     return (
       <p>
-        Pre-approved: this is standard change template <Link to="/policy#catalogue">{t?.id}</Link> ({t?.title}). The CAB
-        approved the template; each use is logged and checked against its limits.
+        Pre-approved: this is standard change template <Link to="/policy#catalogue">{t?.id}</Link> ({t?.title}
+        ). The CAB approved the template; each use is logged and checked against its limits.
       </p>
     );
   }
@@ -48,9 +65,9 @@ function Approvals({ c, a }: { c: Change; a: Assessment }) {
   return (
     <div>
       <p className="muted">
-        {c.type === 'emergency' ? 'Emergency CAB.' : 'Change Advisory Board.'} Every role must sign, from at least{' '}
-        {MIN_DISTINCT_APPROVERS} different people, and nobody signs for work they are doing. You are acting as{' '}
-        <strong>{nameOf(me)}</strong>.
+        {c.type === 'emergency' ? 'Emergency CAB.' : 'Change Advisory Board.'} Every role must sign, from at
+        least {MIN_DISTINCT_APPROVERS} different people, and nobody signs for work they are doing. You are
+        acting as <strong>{nameOf(me)}</strong>.
       </p>
       <ul className="approvals">
         {a.approvals.required.map((r) => {
@@ -67,7 +84,8 @@ function Approvals({ c, a }: { c: Change; a: Assessment }) {
                 {done.length > 0 ? (
                   done.map((d) => (
                     <p key={`${d.by}-${d.at}`} className={d.decision === 'approved' ? 'ap-yes' : 'ap-no'}>
-                      {d.decision === 'approved' ? 'Approved' : 'Rejected'} by {nameOf(d.by)}, {formatDateTime(d.at)}
+                      {d.decision === 'approved' ? 'Approved' : 'Rejected'} by {nameOf(d.by)},{' '}
+                      {formatDateTime(d.at)}
                       {d.retrospective ? ' (given by phone, recorded afterwards)' : ''}
                       {d.note ? <span className="ap-note">"{d.note}"</span> : null}
                     </p>
@@ -105,13 +123,19 @@ function Approvals({ c, a }: { c: Change; a: Assessment }) {
         })}
       </ul>
       {c.status === 'awaiting_approval' && a.approvals.required.some((r) => !cannotApprove(c, r, me)) ? (
-        <Field id="ap-note" label="Note with your decision" hint="Optional when approving. Required to reject.">
+        <Field
+          id="ap-note"
+          label="Note with your decision"
+          hint="Optional when approving. Required to reject."
+        >
           <textarea id="ap-note" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
         </Field>
       ) : null}
       <ErrorLine error={error} />
       {c.status === 'awaiting_approval' && a.approvals.complete && a.blockers.length > 0 ? (
-        <p className="callout">Every approval is in, but the change cannot be scheduled while a blocker remains. Move the window.</p>
+        <p className="callout">
+          Every approval is in, but the change cannot be scheduled while a blocker remains. Move the window.
+        </p>
       ) : null}
     </div>
   );
@@ -124,7 +148,10 @@ function Reschedule({ c }: { c: Change }) {
   const [error, setError] = useState<string>();
   const s = fromLocalInput(startValue);
   const e = fromLocalInput(endValue);
-  const preview = s !== undefined && e !== undefined && e > s ? assess({ ...c, window: { start: s, end: e } }, changes, blackouts, now) : undefined;
+  const preview =
+    s !== undefined && e !== undefined && e > s
+      ? assess({ ...c, window: { start: s, end: e } }, changes, blackouts, now)
+      : undefined;
   const changed = s !== c.window.start || e !== c.window.end;
   const onSubmit = (ev: FormEvent) => {
     ev.preventDefault();
@@ -136,10 +163,20 @@ function Reschedule({ c }: { c: Change }) {
     <form onSubmit={onSubmit} className="stack">
       <div className="row2">
         <Field id="rs-start" label="New start (Eastern)">
-          <input id="rs-start" type="datetime-local" value={startValue} onChange={(ev) => setStart(ev.target.value)} />
+          <input
+            id="rs-start"
+            type="datetime-local"
+            value={startValue}
+            onChange={(ev) => setStart(ev.target.value)}
+          />
         </Field>
         <Field id="rs-end" label="New end (Eastern)">
-          <input id="rs-end" type="datetime-local" value={endValue} onChange={(ev) => setEnd(ev.target.value)} />
+          <input
+            id="rs-end"
+            type="datetime-local"
+            value={endValue}
+            onChange={(ev) => setEnd(ev.target.value)}
+          />
         </Field>
       </div>
       {changed && preview ? (
@@ -158,7 +195,9 @@ function Reschedule({ c }: { c: Change }) {
         <button type="submit" className="btn" disabled={!changed}>
           Move the window
         </button>
-        {c.type !== 'standard' && c.approvals.length > 0 ? <span className="muted small"> Approvals will be cleared.</span> : null}
+        {c.type !== 'standard' && c.approvals.length > 0 ? (
+          <span className="muted small"> Approvals will be cleared.</span>
+        ) : null}
       </div>
     </form>
   );
@@ -186,12 +225,22 @@ function Outcome({ c }: { c: Change }) {
         {(
           [
             ['successful', 'Successful', 'Done as planned, no user impact.'],
-            ['issues', 'Done with issues', 'Finished, but something needed fixing on the night or the next day.'],
+            [
+              'issues',
+              'Done with issues',
+              'Finished, but something needed fixing on the night or the next day.',
+            ],
             ['failed', 'Failed', 'Did not achieve its goal, or caused an incident.'],
           ] as const
         ).map(([v, l, h]) => (
           <label key={v} className="choice-opt">
-            <input type="radio" name="outcome" value={v} checked={outcome === v} onChange={() => setOutcome(v)} />
+            <input
+              type="radio"
+              name="outcome"
+              value={v}
+              checked={outcome === v}
+              onChange={() => setOutcome(v)}
+            />
             <span>
               <strong>{l}</strong>
               <span className="hint">{h}</span>
@@ -205,13 +254,27 @@ function Outcome({ c }: { c: Change }) {
       </label>
       <div className="row2">
         <Field id="oc-start" label="Work started (Eastern)">
-          <input id="oc-start" type="datetime-local" value={startValue} onChange={(e) => setStart(e.target.value)} />
+          <input
+            id="oc-start"
+            type="datetime-local"
+            value={startValue}
+            onChange={(e) => setStart(e.target.value)}
+          />
         </Field>
         <Field id="oc-end" label="Work ended (Eastern)">
-          <input id="oc-end" type="datetime-local" value={endValue} onChange={(e) => setEnd(e.target.value)} />
+          <input
+            id="oc-end"
+            type="datetime-local"
+            value={endValue}
+            onChange={(e) => setEnd(e.target.value)}
+          />
         </Field>
       </div>
-      <Field id="oc-notes" label="Implementation notes" hint="Required unless it went cleanly: what happened and what you did.">
+      <Field
+        id="oc-notes"
+        label="Implementation notes"
+        hint="Required unless it went cleanly: what happened and what you did."
+      >
         <textarea id="oc-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
       </Field>
       <ErrorLine error={error} />
@@ -237,7 +300,11 @@ function ReviewForm({ c }: { c: Change }) {
         setError(run((ctx) => recordReview(c, { findings, actions }, ctx)));
       }}
     >
-      <Field id="rv-findings" label="What happened and why" hint="Blameless: describe the conditions, not the person.">
+      <Field
+        id="rv-findings"
+        label="What happened and why"
+        hint="Blameless: describe the conditions, not the person."
+      >
         <textarea id="rv-findings" rows={3} value={findings} onChange={(e) => setFindings(e.target.value)} />
       </Field>
       <Field id="rv-actions" label="Follow-up actions">
@@ -282,19 +349,30 @@ export function ChangeDetail() {
   const navigate = useNavigate();
   const [actionError, setActionError] = useState<string>();
   const c = byId.get(id);
-  if (!c) return <NotFound title={`No change with the ID ${id}`} body="It may have been mistyped, or the demo data was reset." />;
+  if (!c)
+    return (
+      <NotFound
+        title={`No change with the ID ${id}`}
+        body="It may have been mistyped, or the demo data was reset."
+      />
+    );
   const a = assessmentOf(c);
   const review = reviewStatus(c, a.risk.band, now);
   const reviewReq = reviewRequirement(c, a.risk.band);
-  const upstream = c.systems.flatMap((s) => upstreamOf(s)).filter((s, i, all) => all.indexOf(s) === i && !c.systems.includes(s));
-  const downstream = c.systems.flatMap((s) => downstreamOf(s)).filter((s, i, all) => all.indexOf(s) === i && !c.systems.includes(s));
+  const upstream = c.systems
+    .flatMap((s) => upstreamOf(s))
+    .filter((s, i, all) => all.indexOf(s) === i && !c.systems.includes(s));
+  const downstream = c.systems
+    .flatMap((s) => downstreamOf(s))
+    .filter((s, i, all) => all.indexOf(s) === i && !c.systems.includes(s));
   const notStarted = ['draft', 'awaiting_approval', 'scheduled'].includes(c.status);
   const windowOpen = now >= c.window.start - 15 * 60_000;
 
   return (
     <article className="page detail">
       <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to="/changes">Register</Link> <span aria-hidden="true">/</span> <span className="mono">{c.id}</span>
+        <Link to="/changes">Register</Link> <span aria-hidden="true">/</span>{' '}
+        <span className="mono">{c.id}</span>
       </nav>
 
       <header className="detail-head">
@@ -327,8 +405,13 @@ export function ChangeDetail() {
               <Link className="btn ghost" to={`/changes/${c.id}/edit`}>
                 Edit draft
               </Link>
-              <button type="button" className="btn yellow" onClick={() => setActionError(run((ctx) => submit(c, ctx)))}>
-                Submit to the {c.type === 'standard' ? 'catalogue check' : c.type === 'emergency' ? 'ECAB' : 'CAB'}
+              <button
+                type="button"
+                className="btn yellow"
+                onClick={() => setActionError(run((ctx) => submit(c, ctx)))}
+              >
+                Submit to the{' '}
+                {c.type === 'standard' ? 'catalogue check' : c.type === 'emergency' ? 'ECAB' : 'CAB'}
               </button>
             </>
           ) : null}
@@ -349,7 +432,13 @@ export function ChangeDetail() {
           <button
             type="button"
             className="btn ghost"
-            onClick={() => download(`${c.id}.json`, JSON.stringify({ change: c, assessment: a }, null, 2), 'application/json')}
+            onClick={() =>
+              download(
+                `${c.id}.json`,
+                JSON.stringify({ change: c, assessment: a }, null, 2),
+                'application/json',
+              )
+            }
           >
             Export JSON
           </button>
@@ -370,7 +459,8 @@ export function ChangeDetail() {
             <h2 id="conf-title">
               Conflicts{' '}
               <span className="count">
-                {a.blockers.length} blocker{a.blockers.length === 1 ? '' : 's'}, {a.warnings.length} warning{a.warnings.length === 1 ? '' : 's'}
+                {a.blockers.length} blocker{a.blockers.length === 1 ? '' : 's'}, {a.warnings.length} warning
+                {a.warnings.length === 1 ? '' : 's'}
               </span>
             </h2>
             <ConflictList
@@ -395,9 +485,9 @@ export function ChangeDetail() {
             ) : null}
             {a.lead.late && c.status !== 'completed' ? (
               <p className="callout">
-                Late submission: {a.lead.businessDays} business day{a.lead.businessDays === 1 ? '' : 's'} before the window.
-                Policy asks for {a.lead.required} for a {a.risk.band}-risk normal change. The CAB can accept it as late or
-                move the window.
+                Late submission: {a.lead.businessDays} business day{a.lead.businessDays === 1 ? '' : 's'}{' '}
+                before the window. Policy asks for {a.lead.required} for a {a.risk.band}-risk normal change.
+                The CAB can accept it as late or move the window.
               </p>
             ) : null}
           </section>
@@ -416,7 +506,10 @@ export function ChangeDetail() {
 
           <section aria-labelledby="risk-title" className="block">
             <h2 id="risk-title">
-              Risk <span className="count">{a.risk.score} of {a.risk.max} points</span>
+              Risk{' '}
+              <span className="count">
+                {a.risk.score} of {a.risk.max} points
+              </span>
             </h2>
             <table className="timetable compact">
               <thead>
@@ -499,9 +592,12 @@ export function ChangeDetail() {
                 <dt>Work</dt>
                 <dd>
                   {formatDateTime(c.implementation.start)} to {formatDateTime(c.implementation.end)}{' '}
-                  {zoneAbbrev(c.implementation.end)}, {formatDuration(c.implementation.end - c.implementation.start)}
+                  {zoneAbbrev(c.implementation.end)},{' '}
+                  {formatDuration(c.implementation.end - c.implementation.start)}
                   {c.implementation.end > c.window.end ? (
-                    <span className="t-sub">Overran the window by {formatDuration(c.implementation.end - c.window.end)}</span>
+                    <span className="t-sub">
+                      Overran the window by {formatDuration(c.implementation.end - c.window.end)}
+                    </span>
                   ) : null}
                 </dd>
                 <dt>Notes</dt>
@@ -517,7 +613,9 @@ export function ChangeDetail() {
               </h2>
               <p className="muted">
                 Required: {reviewReq.reasons.join(', ').toLowerCase()}.
-                {c.implementation ? ` Due by the end of ${formatDateKey(reviewDueDate(c.implementation.end))} (5 business days).` : ''}
+                {c.implementation
+                  ? ` Due by the end of ${formatDateKey(reviewDueDate(c.implementation.end))} (5 business days).`
+                  : ''}
               </p>
               {c.review ? (
                 <dl className="plan">
@@ -577,7 +675,9 @@ export function ChangeDetail() {
             <dt>Depends on</dt>
             <dd>{upstream.length ? upstream.map((s) => systemById(s).name).join(', ') : 'Nothing else'}</dd>
             <dt>Relied on by</dt>
-            <dd>{downstream.length ? downstream.map((s) => systemById(s).name).join(', ') : 'Nothing else'}</dd>
+            <dd>
+              {downstream.length ? downstream.map((s) => systemById(s).name).join(', ') : 'Nothing else'}
+            </dd>
             <dt>Sites</dt>
             <dd>{c.sites.map((s) => siteById(s).name).join(', ')}</dd>
             <dt>Submitted</dt>
@@ -585,7 +685,8 @@ export function ChangeDetail() {
               {c.submittedAt ? formatDateTime(c.submittedAt) : 'Not yet'}
               {c.submittedAt && c.type !== 'emergency' ? (
                 <span className="t-sub">
-                  {a.lead.businessDays} business days before the window{a.lead.required ? `, policy ${a.lead.required}` : ''}
+                  {a.lead.businessDays} business days before the window
+                  {a.lead.required ? `, policy ${a.lead.required}` : ''}
                 </span>
               ) : null}
             </dd>

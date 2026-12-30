@@ -46,7 +46,15 @@ function DependencyMap() {
         .
       </desc>
       <defs>
-        <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <marker
+          id="arrow"
+          viewBox="0 0 8 8"
+          refX="7"
+          refY="4"
+          markerWidth="7"
+          markerHeight="7"
+          orient="auto-start-reverse"
+        >
           <path d="M0,0 L8,4 L0,8 z" className="dm-arrow" />
         </marker>
       </defs>
@@ -59,7 +67,14 @@ function DependencyMap() {
           const x2 = b.x + BW;
           const y2 = b.y + BH / 2;
           const mx = (x1 + x2) / 2;
-          return <path key={`${s.id}-${d}`} d={`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`} className="dm-edge" markerEnd="url(#arrow)" />;
+          return (
+            <path
+              key={`${s.id}-${d}`}
+              d={`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`}
+              className="dm-edge"
+              markerEnd="url(#arrow)"
+            />
+          );
         }),
       )}
       {SYSTEMS.map((s) => {
@@ -73,7 +88,13 @@ function DependencyMap() {
               navigate(`/changes?system=${s.id}`);
             }}
           >
-            <rect x={p.x} y={p.y} width={BW} height={BH} className={`dm-node${s.clinical ? ' dm-clinical' : ''}`} />
+            <rect
+              x={p.x}
+              y={p.y}
+              width={BW}
+              height={BH}
+              className={`dm-node${s.clinical ? ' dm-clinical' : ''}`}
+            />
             <text x={p.x + 10} y={p.y + 17} className="dm-name">
               {s.short}
             </text>
@@ -89,14 +110,16 @@ function DependencyMap() {
 }
 
 export default function Policy() {
-  const holidays = [...holidaysIn(2026), ...holidaysIn(2027)].filter((h) => h.date >= '2026-04-01' && h.date <= '2027-06-30');
+  const holidays = [...holidaysIn(2026), ...holidaysIn(2027)].filter(
+    (h) => h.date >= '2026-04-01' && h.date <= '2027-06-30',
+  );
   return (
     <section className="page policy">
       <header className="page-head">
         <h1>Change policy</h1>
         <p className="lede">
-          The rules the board applies, written out so a reviewer can check them. Every number here is the same constant the
-          code uses.
+          The rules the board applies, written out so a reviewer can check them. Every number here is the same
+          constant the code uses.
         </p>
         <nav className="toc" aria-label="On this page">
           <a href="#types">Change types</a>
@@ -136,25 +159,29 @@ export default function Policy() {
           </table>
         </div>
         <p className="muted">
-          Normal changes need 3 business days of notice, 5 when high risk; later submissions are flagged as late for the CAB
-          to accept or move. Post-implementation reviews are due within {REVIEW_BUSINESS_DAYS} business days of the work
-          finishing, counted on the Eastern calendar and skipping company holidays.
+          Normal changes need 3 business days of notice, 5 when high risk; later submissions are flagged as
+          late for the CAB to accept or move. Post-implementation reviews are due within{' '}
+          {REVIEW_BUSINESS_DAYS} business days of the work finishing, counted on the Eastern calendar and
+          skipping company holidays.
         </p>
       </section>
 
       <section id="risk" className="block" aria-labelledby="risk-h">
         <h2 id="risk-h">Risk scoring</h2>
         <p>
-          Nine questions, {MAX_SCORE} points at most. Under {BAND_THRESHOLDS.medium} is {BAND_LABEL.low.toLowerCase()},{' '}
-          {BAND_THRESHOLDS.medium} to {BAND_THRESHOLDS.high - 1} is {BAND_LABEL.medium.toLowerCase()}, {BAND_THRESHOLDS.high}{' '}
-          or more is {BAND_LABEL.high.toLowerCase()}. Two answers are worked out from the change, not asked.
+          Nine questions, {MAX_SCORE} points at most. Under {BAND_THRESHOLDS.medium} is{' '}
+          {BAND_LABEL.low.toLowerCase()}, {BAND_THRESHOLDS.medium} to {BAND_THRESHOLDS.high - 1} is{' '}
+          {BAND_LABEL.medium.toLowerCase()}, {BAND_THRESHOLDS.high} or more is {BAND_LABEL.high.toLowerCase()}
+          . Two answers are worked out from the change, not asked.
         </p>
         <div className="weights">
           {QUESTIONS.map((q) => (
             <div key={q.id} className="weight">
               <h3>
                 {q.text}
-                {q.derived ? <span className="t-sub">Worked out from the sites, systems and window</span> : null}
+                {q.derived ? (
+                  <span className="t-sub">Worked out from the sites, systems and window</span>
+                ) : null}
               </h3>
               <ul>
                 {q.options.map((o) => (
@@ -228,17 +255,17 @@ export default function Policy() {
           </table>
         </div>
         <p className="muted">
-          Nobody approves a change they are implementing. At least {MIN_DISTINCT_APPROVERS} different people must sign every
-          normal or emergency change. Moving an approved change's window clears its approvals. A change with a blocker cannot
-          be scheduled until the window moves.
+          Nobody approves a change they are implementing. At least {MIN_DISTINCT_APPROVERS} different people
+          must sign every normal or emergency change. Moving an approved change's window clears its approvals.
+          A change with a blocker cannot be scheduled until the window moves.
         </p>
       </section>
 
       <section id="catalogue" className="block" aria-labelledby="cat-h">
         <h2 id="cat-h">Standard change catalogue</h2>
         <p className="muted">
-          Pre-approved by the CAB. A request that breaks any limit is refused as a standard change and must be raised as a
-          normal one.
+          Pre-approved by the CAB. A request that breaks any limit is refused as a standard change and must be
+          raised as a normal one.
         </p>
         <div className="table-wrap">
           <table className="timetable compact">
@@ -277,8 +304,8 @@ export default function Policy() {
       <section id="blackouts" className="block" aria-labelledby="bk-h">
         <h2 id="bk-h">Blackouts</h2>
         <p className="muted">
-          A blackout freezes its systems and everything they depend on. Normal and standard changes are blocked; an
-          emergency change gets a warning and goes ahead with ECAB approval.
+          A blackout freezes its systems and everything they depend on. Normal and standard changes are
+          blocked; an emergency change gets a warning and goes ahead with ECAB approval.
         </p>
         <div className="table-wrap">
           <table className="timetable compact">
@@ -295,7 +322,11 @@ export default function Policy() {
                 <tr key={b.kind}>
                   <th scope="row">{b.name}</th>
                   <td>{b.when}</td>
-                  <td>{b.systems.length === SYSTEMS.length ? 'All systems' : b.systems.map((s) => systemById(s).short).join(', ')}</td>
+                  <td>
+                    {b.systems.length === SYSTEMS.length
+                      ? 'All systems'
+                      : b.systems.map((s) => systemById(s).short).join(', ')}
+                  </td>
                   <td>{b.reason}</td>
                 </tr>
               ))}
@@ -315,9 +346,9 @@ export default function Policy() {
       <section id="hours" className="block" aria-labelledby="hours-h">
         <h2 id="hours-h">Opening hours</h2>
         <p className="muted">
-          Work on a system staff use directly (EHR, Wi-Fi, phones, printers, Microsoft 365, firewalls, billing) is flagged
-          when it overlaps the opening hours of a site it affects. Hours are read on each site's own clock; all sites are on
-          Eastern time and closed on company holidays.
+          Work on a system staff use directly (EHR, Wi-Fi, phones, printers, Microsoft 365, firewalls,
+          billing) is flagged when it overlaps the opening hours of a site it affects. Hours are read on each
+          site's own clock; all sites are on Eastern time and closed on company holidays.
         </p>
         <div className="table-wrap">
           <table className="timetable compact">
@@ -337,7 +368,9 @@ export default function Policy() {
                   <td>
                     {[...new Set(s.hours.map((h) => `${hm(h.open)} to ${hm(h.close)}`))]
                       .map((span) => {
-                        const ds = s.hours.filter((h) => `${hm(h.open)} to ${hm(h.close)}` === span).map((h) => h.weekday);
+                        const ds = s.hours
+                          .filter((h) => `${hm(h.open)} to ${hm(h.close)}` === span)
+                          .map((h) => h.weekday);
                         const label = ds.length === 5 ? 'Mon to Fri' : ds.map((d) => DAYS[d]).join(', ');
                         return `${label} ${span}`;
                       })
@@ -353,8 +386,9 @@ export default function Policy() {
       <section id="dependencies" className="block" aria-labelledby="dep-h">
         <h2 id="dep-h">Dependencies</h2>
         <p className="muted">
-          Arrows point from a system to what it needs. Two changes in overlapping windows on connected systems raise a
-          warning that names the chain. Clinical systems have a heavy border. Select a system to see its changes.
+          Arrows point from a system to what it needs. Two changes in overlapping windows on connected systems
+          raise a warning that names the chain. Clinical systems have a heavy border. Select a system to see
+          its changes.
         </p>
         <div className="tt-scroll">
           <DependencyMap />

@@ -84,7 +84,12 @@ export function Shell({ children }: { children: ReactNode }) {
               Departures
             </NavLink>
             <NavLink to="/changes">
-              Register{waiting > 0 ? <span className="nav-count" aria-label={`${waiting} awaiting approval`}>{waiting}</span> : null}
+              Register
+              {waiting > 0 ? (
+                <span className="nav-count" aria-label={`${waiting} awaiting approval`}>
+                  {waiting}
+                </span>
+              ) : null}
             </NavLink>
             <NavLink to="/calendar">Calendar</NavLink>
             <NavLink to="/metrics">Metrics</NavLink>
@@ -95,14 +100,21 @@ export function Shell({ children }: { children: ReactNode }) {
               Demo clock
               <span className="clock-day">{formatDay(now)}</span>
             </span>
-            <Flap text={formatClock(now)} size="md" label={`${formatDay(now)}, ${formatClock(now)} ${zoneAbbrev(now)}`} />
+            <Flap
+              text={formatClock(now)}
+              size="md"
+              label={`${formatDay(now)}, ${formatClock(now)} ${zoneAbbrev(now)}`}
+            />
             <span className="clock-zone">{zoneAbbrev(now)}</span>
           </div>
         </div>
         <div className="top-tools">
           <label className="acting">
             <span>Acting as</span>
-            <select value={settings.actingAs} onChange={(e) => setSetting('actingAs', e.target.value as PersonId)}>
+            <select
+              value={settings.actingAs}
+              onChange={(e) => setSetting('actingAs', e.target.value as PersonId)}
+            >
               {PEOPLE.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}, {p.title}
@@ -121,8 +133,8 @@ export function Shell({ children }: { children: ReactNode }) {
       </main>
       <footer className="foot">
         <p>
-          Cedarline Health is a fictional clinic group. Every person, system and change here is made up, and the data stays in
-          this browser.
+          Cedarline Health is a fictional clinic group. Every person, system and change here is made up, and
+          the data stays in this browser.
         </p>
         <p>
           Built by <a href="https://afthab-in.github.io/">Syed Afthab</a>.

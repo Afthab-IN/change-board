@@ -98,7 +98,8 @@ function MonthGrid({ month }: { month: string }) {
                       return (
                         <li key={c.id} className={`dc tone-${tone}`}>
                           <Link to={`/changes/${c.id}`}>
-                            <span className="dc-time">{formatClock(c.window.start)}</span> <span className="mono">{c.id}</span>
+                            <span className="dc-time">{formatClock(c.window.start)}</span>{' '}
+                            <span className="mono">{c.id}</span>
                             <span className="dc-title">{c.title}</span>
                           </Link>
                         </li>
@@ -137,7 +138,13 @@ function Timetable({ from }: { from: DateKey }) {
           One row per system. Black bars are change windows; hatched areas are blackouts covering that system.
         </desc>
         <defs>
-          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+          <pattern
+            id="hatch"
+            width="6"
+            height="6"
+            patternUnits="userSpaceOnUse"
+            patternTransform="rotate(45)"
+          >
             <rect width="6" height="6" className="tt-hatch-bg" />
             <line x1="0" y1="0" x2="0" y2="6" className="tt-hatch" />
           </pattern>
@@ -148,7 +155,13 @@ function Timetable({ from }: { from: DateKey }) {
           const wd = weekdayOf(d);
           return (
             <g key={d}>
-              <rect x={xs} y={0} width={plotW / days} height={height} className={wd === 0 || wd === 6 ? 'tt-weekend' : 'tt-day'} />
+              <rect
+                x={xs}
+                y={0}
+                width={plotW / days}
+                height={height}
+                className={wd === 0 || wd === 6 ? 'tt-weekend' : 'tt-day'}
+              />
               <line x1={xs} x2={xs} y1={0} y2={height} className="tt-grid" />
               <text x={xs + 4} y={14} className="tt-dayname">
                 {['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][wd]}
@@ -170,7 +183,15 @@ function Timetable({ from }: { from: DateKey }) {
               {blackouts
                 .filter((b) => overlaps(b, { start: t0, end: t1 }) && blackoutCovers(b, s.id))
                 .map((b) => (
-                  <rect key={b.id} x={x(b.start)} y={y + 3} width={Math.max(2, x(b.end) - x(b.start))} height={ROW - 6} fill="url(#hatch)" className="tt-blackout">
+                  <rect
+                    key={b.id}
+                    x={x(b.start)}
+                    y={y + 3}
+                    width={Math.max(2, x(b.end) - x(b.start))}
+                    height={ROW - 6}
+                    fill="url(#hatch)"
+                    className="tt-blackout"
+                  >
                     <title>{`${b.name} covers ${s.name}`}</title>
                   </rect>
                 ))}
@@ -188,7 +209,13 @@ function Timetable({ from }: { from: DateKey }) {
                         navigate(`/changes/${c.id}`);
                       }}
                     >
-                      <rect x={x(c.window.start)} y={y + 7} width={w} height={ROW - 14} className={`tt-bar tone-${tone}`} />
+                      <rect
+                        x={x(c.window.start)}
+                        y={y + 7}
+                        width={w}
+                        height={ROW - 14}
+                        className={`tt-bar tone-${tone}`}
+                      />
                       <title>{`${c.id} ${c.title}, ${formatClock(c.window.start)} to ${formatClock(c.window.end)}`}</title>
                     </a>
                   );
@@ -220,8 +247,8 @@ export default function Calendar() {
       <header className="page-head">
         <h1>Change calendar</h1>
         <p className="lede">
-          Maintenance windows against the blackouts that freeze them. A firewall change is frozen during billing close
-          because the billing link runs through the firewall.
+          Maintenance windows against the blackouts that freeze them. A firewall change is frozen during
+          billing close because the billing link runs through the firewall.
         </p>
       </header>
 
@@ -238,13 +265,21 @@ export default function Calendar() {
             {monthName(m, true)} {y}
           </h2>
           <div className="month-nav">
-            <button type="button" className="btn small ghost" onClick={() => setParams({ month: shiftMonth(valid, -1) })}>
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={() => setParams({ month: shiftMonth(valid, -1) })}
+            >
               Previous month
             </button>
             <button type="button" className="btn small ghost" onClick={() => setParams({})}>
               This month
             </button>
-            <button type="button" className="btn small ghost" onClick={() => setParams({ month: shiftMonth(valid, 1) })}>
+            <button
+              type="button"
+              className="btn small ghost"
+              onClick={() => setParams({ month: shiftMonth(valid, 1) })}
+            >
               Next month
             </button>
           </div>
