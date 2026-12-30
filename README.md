@@ -2,7 +2,7 @@
 
 A change management board for a small clinic group: change requests with a transparent risk score, conflict checks against other work, blackout periods and clinic hours, role-based CAB approvals with separation of duties, post-implementation reviews, and the change metrics an auditor asks for. Upcoming work is shown as a station departure board.
 
-**Live demo:** https://change-board.vercel.app
+**Live demo:** https://afthab-change-board.vercel.app
 
 Cedarline Health is a fictional outpatient group with 9 clinics and 162 staff. Every person, system and change in the demo is made up, and the data never leaves your browser.
 
