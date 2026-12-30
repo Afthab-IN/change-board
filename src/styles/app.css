@@ -863,6 +863,28 @@ main {
 
 .b-status {
   justify-self: start;
+  font-size: 0.98rem;
+  line-height: 1.35;
+  padding: 2px 8px;
+}
+
+.b-status.status-ok {
+  background: transparent;
+  color: var(--board-text);
+  padding-left: 0;
+}
+
+.b-status.status-waiting {
+  background: transparent;
+  color: var(--signal);
+  border: 1.5px dashed var(--signal);
+}
+
+.b-status.status-done,
+.b-status.status-muted {
+  background: transparent;
+  color: var(--board-dim);
+  padding-left: 0;
 }
 
 .b-sites {

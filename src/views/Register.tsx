@@ -33,8 +33,9 @@ export function Register() {
   const system = params.get('system') ?? '';
   const review = params.get('review') ?? '';
 
+  // Build from the address bar, not this render's copy, so quick successive edits do not undo each other.
   const set = (key: string, value: string) => {
-    const next = new URLSearchParams(params);
+    const next = new URLSearchParams(window.location.search);
     if (value) next.set(key, value);
     else next.delete(key);
     setParams(next, { replace: true });

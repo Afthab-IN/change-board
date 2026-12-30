@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { blackoutsBetween } from './calendar';
-import { detectConflicts, openingHoursOverlap, userImpactOf } from './conflicts';
-import { mk, win } from './testkit';
+import { describeSpan, detectConflicts, openingHoursOverlap, userImpactOf } from './conflicts';
+import { et, mk, win } from './testkit';
 
 const blackouts = blackoutsBetween('2026-01-01', '2027-12-31');
 
@@ -176,5 +176,21 @@ describe('ordering', () => {
     const other = mk({ systems: ['fw'], window: win('2027-01-09 10:00', 60) });
     const kinds = detectConflicts(c, [other], blackouts).map((x) => `${x.severity}:${x.kind}`);
     expect(kinds).toEqual(['blocker:blackout', 'warning:dependency', 'warning:clinic_hours']);
+  });
+});
+
+describe('describing spans', () => {
+  it('says all day for whole Eastern days, and gives times otherwise', () => {
+    expect(describeSpan({ start: et('2027-01-01 00:00'), end: et('2027-01-02 00:00') })).toBe('Fri 1 Jan, all day');
+    expect(describeSpan({ start: et('2026-12-30 00:00'), end: et('2027-01-05 00:00') })).toBe('Wed 30 Dec to Mon 4 Jan, all day');
+    expect(describeSpan({ start: et('2027-01-09 07:00'), end: et('2027-01-09 14:00') })).toBe('Sat 9 Jan, 07:00 to 14:00 EST');
+    expect(describeSpan({ start: et('2027-03-13 22:00'), end: et('2027-03-14 04:00') })).toBe(
+      'Sat 13 Mar, 22:00 to Sun 14 Mar, 04:00 EDT',
+    );
+  });
+
+  it('names payroll blackouts by their payday', () => {
+    const b = blackoutsBetween('2027-01-13', '2027-01-16').find((x) => x.kind === 'payroll_run');
+    expect(b?.name).toBe('Payroll run for payday 15 Jan 2027');
   });
 });
