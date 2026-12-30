@@ -114,4 +114,18 @@ describe('seed data', () => {
     const text = JSON.stringify(all);
     expect(text).not.toMatch(/\u2014|\u2013|--/);
   });
+
+  it('records nothing after the demo clock', () => {
+    for (const c of seedChanges()) {
+      const times = [
+        c.createdAt,
+        c.submittedAt ?? 0,
+        ...c.approvals.map((a) => a.at),
+        ...c.log.map((l) => l.at),
+        c.review?.at ?? 0,
+        c.implementation?.end ?? 0,
+      ];
+      for (const t of times) expect(t, c.id).toBeLessThanOrEqual(DEMO_NOW);
+    }
+  });
 });

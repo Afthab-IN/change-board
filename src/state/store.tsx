@@ -15,7 +15,7 @@ interface Settings {
 
 const DEFAULT_SETTINGS: Settings = { actingAs: 'rokoye', startHereHidden: false };
 /** Bump when the seed changes so returning visitors get the new data. */
-const SEED_VERSION = 'v1';
+const SEED_VERSION = 'v2';
 
 interface StoreValue {
   load: LoadState;

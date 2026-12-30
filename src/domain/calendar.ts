@@ -3,6 +3,7 @@ import { upstreamOf, type SystemId, SYSTEM_IDS, systemById, dependencyPath, desc
 import {
   addDays,
   daysInMonth,
+  formatDateKey,
   HQ_TZ,
   makeDateKey,
   parseDateKey,
@@ -216,7 +217,7 @@ export function blackoutsBetween(from: DateKey, to: DateKey, tz: string = HQ_TZ)
       out.push({
         id: `PR-${payday}`,
         kind: 'payroll_run',
-        name: `${pr.name} for payday ${payday}`,
+        name: `${pr.name} for payday ${formatDateKey(payday, false)}`,
         start: startOfLocalDay(addBusinessDays(payday, -1), tz),
         end: startOfLocalDay(addDays(payday, 1), tz),
         systems: pr.systems,

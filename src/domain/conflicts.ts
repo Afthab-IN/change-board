@@ -14,6 +14,7 @@ import {
   intersection,
   overlaps,
   parseDateKey,
+  startOfLocalDay,
   weekdayOf,
   zoneAbbrev,
   zonedToUtc,
@@ -53,6 +54,11 @@ function listNames(names: string[]): string {
 }
 
 export function describeSpan(w: Interval): string {
+  const wholeDays = w.start === startOfLocalDay(dateKeyOf(w.start)) && w.end === startOfLocalDay(dateKeyOf(w.end));
+  if (wholeDays) {
+    const last = dateKeyOf(w.end - 1);
+    return last === dateKeyOf(w.start) ? `${formatDay(w.start)}, all day` : `${formatDay(w.start)} to ${formatDay(w.end - 1)}, all day`;
+  }
   const sameDay = dateKeyOf(w.start) === dateKeyOf(w.end - 1);
   return sameDay
     ? `${formatDay(w.start)}, ${formatClock(w.start)} to ${formatClock(w.end)} ${zoneAbbrev(w.start)}`

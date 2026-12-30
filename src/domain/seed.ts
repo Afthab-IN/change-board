@@ -1545,8 +1545,8 @@ function buildApprovals(rng: Rng, c: Change, given: number | 'all', retrospectiv
   const required = requiredApprovals(c, band);
   const count = given === 'all' ? required.length : Math.min(given, required.length);
   const submitted = c.submittedAt ?? c.createdAt;
-  const span =
-    c.type === 'emergency' ? 10 * MINUTE : Math.min(c.window.start - submitted, 4 * 24 * HOUR) * 0.8;
+  const horizon = Math.min(c.window.start, DEMO_NOW - 30 * MINUTE);
+  const span = c.type === 'emergency' ? 10 * MINUTE : Math.min(horizon - submitted, 4 * 24 * HOUR) * 0.8;
   const used = new Set<PersonId>();
   return required.slice(0, count).map((r, i) => {
     // Prefer someone who has not signed yet, so every change has at least two different approvers.
@@ -1574,7 +1574,9 @@ function build(rng: Rng, s: Spec): Change {
   const window = { start, end: start + s.minutes * MINUTE };
   const t = s.templateId ? templateById(s.templateId) : undefined;
   const answers: RiskAnswers = { ...DEFAULT_ANSWERS, ...(t?.answers ?? {}), ...(s.answers ?? {}) };
-  const submitted = s.status === 'draft' ? undefined : submittedAt(rng, start, s.type, s.lead ?? 3);
+  let submitted = s.status === 'draft' ? undefined : submittedAt(rng, start, s.type, s.lead ?? 3);
+  // Nothing in the record can happen after the demo clock: pull late submissions back before it.
+  if (submitted !== undefined && submitted > DEMO_NOW - 3 * HOUR) submitted = DEMO_NOW - rng.int(5, 30) * HOUR;
   const createdAt = (submitted ?? DEMO_NOW - 2 * 24 * HOUR) - rng.int(30, 600) * MINUTE;
   const c: Change = {
     id: `TMP-${++tempId}`,
