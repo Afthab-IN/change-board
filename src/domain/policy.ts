@@ -321,7 +321,19 @@ export function requiredApprovals(
     });
   }
   // Separation of duties: nobody approves work they are doing.
-  return out.map((r) => ({ ...r, candidates: r.candidates.filter((p) => p !== change.implementer) }));
+  const final = out.map((r) => ({ ...r, candidates: r.candidates.filter((p) => p !== change.implementer) }));
+  // When one person holds every role (the IT manager owns the firewall and chairs the CAB), a second
+  // person from IT must review, so no change goes ahead on a single signature.
+  const people = new Set(final.flatMap((r) => r.candidates));
+  if (people.size < MIN_DISTINCT_APPROVERS && !final.some((r) => r.role === 'technical_reviewer')) {
+    final.push({
+      key: 'technical_reviewer',
+      role: 'technical_reviewer',
+      reason: `${[...people].map(nameOf).join(' and ') || 'One person'} holds every other role, so a second person in IT reviews.`,
+      candidates: IT_TEAM.filter((p) => p !== change.implementer && !people.has(p)),
+    });
+  }
+  return final;
 }
 
 export interface ApprovalState {

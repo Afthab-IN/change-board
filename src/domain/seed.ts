@@ -1547,8 +1547,11 @@ function buildApprovals(rng: Rng, c: Change, given: number | 'all', retrospectiv
   const submitted = c.submittedAt ?? c.createdAt;
   const span =
     c.type === 'emergency' ? 10 * MINUTE : Math.min(c.window.start - submitted, 4 * 24 * HOUR) * 0.8;
+  const used = new Set<PersonId>();
   return required.slice(0, count).map((r, i) => {
-    const by = r.candidates[0] as PersonId;
+    // Prefer someone who has not signed yet, so every change has at least two different approvers.
+    const by = (r.candidates.find((p) => !used.has(p)) ?? r.candidates[0]) as PersonId;
+    used.add(by);
     const at =
       c.type === 'emergency' && retrospective && i > 0
         ? (c.implementation?.end ?? c.window.end) + rng.int(30, 300) * MINUTE

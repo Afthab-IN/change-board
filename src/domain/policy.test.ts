@@ -104,21 +104,25 @@ describe('approval state', () => {
     expect(approvalState(c, 'low')).toMatchObject({ complete: true, distinctApprovers: 3 });
   });
 
-  it('needs two different people even if one person holds every role', () => {
-    const c = mk({
-      type: 'emergency',
-      systems: ['dns'],
-      implementer: 'icastellanos',
-      status: 'awaiting_approval',
-    });
+  it('needs two different people even if one person can hold every role', () => {
+    const c = mk({ systems: ['fw'], implementer: 'icastellanos', status: 'awaiting_approval' });
     c.approvals = [
       approve('change_manager', 'rokoye'),
+      approve('technical_reviewer', 'rokoye', 'technical_reviewer'),
       approve('system_owner:rokoye', 'rokoye', 'system_owner'),
     ];
     const s = approvalState(c, 'low');
     expect(s.pending).toEqual([]);
     expect(s.distinctApprovers).toBe(1);
     expect(s.complete).toBe(false);
+  });
+
+  it('adds a second IT reviewer to an emergency where one person holds every role', () => {
+    const c = mk({ type: 'emergency', systems: ['dns'], implementer: 'icastellanos' });
+    expect(keys(c)).toEqual(['change_manager=rokoye', 'system_owner:rokoye=rokoye', 'technical_reviewer=tlindqvist']);
+    expect(requiredApprovals(c, 'low').at(-1)?.reason).toBe(
+      'Renata Okoye holds every other role, so a second person in IT reviews.',
+    );
   });
 
   it('ignores a signature from someone who is not eligible', () => {
